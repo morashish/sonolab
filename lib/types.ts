@@ -24,6 +24,8 @@ export interface RegistrationRow {
   hotel_stay: boolean
   transaction_id: string | null
   payment_proof_path: string | null
+  payment_proof_data: Buffer | null
+  payment_proof_mime_type: string | null
   payment_submitted_at: string | null
   admin_notes: string | null
   reviewed_by: string | null

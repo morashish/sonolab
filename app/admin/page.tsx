@@ -323,7 +323,7 @@ export default function AdminPage() {
                     {showProof && (
                       <div className="mt-3 bg-white rounded-lg p-2 border">
                         <img
-                          src={`/api/uploads/${selected.paymentProofPath}`}
+                          src={`/api/uploads/${selected.registrationId}`}
                           alt="Payment proof"
                           className="w-full rounded"
                           onError={(e) => { (e.currentTarget as HTMLImageElement).alt = 'Image not available' }}

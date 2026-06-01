@@ -42,10 +42,12 @@ CREATE TABLE IF NOT EXISTS conference_registrations (
   designation           VARCHAR(255)        NOT NULL,
   hotel_stay            BOOLEAN             NOT NULL DEFAULT FALSE,
 
-  -- ── Payment Information ─────────────────────────────────────────────────
-  transaction_id        VARCHAR(255),
-  payment_proof_path    VARCHAR(500),
-  payment_submitted_at  TIMESTAMPTZ,
+  -- ── Payment Information (file stored as BYTEA — no filesystem dependency) ─
+  transaction_id          VARCHAR(255),
+  payment_proof_path      VARCHAR(500),       -- original filename, display only
+  payment_proof_data      BYTEA,              -- binary file contents
+  payment_proof_mime_type VARCHAR(100),       -- e.g. image/jpeg
+  payment_submitted_at    TIMESTAMPTZ,
 
   -- ── Admin / Moderation ──────────────────────────────────────────────────
   admin_notes           TEXT,

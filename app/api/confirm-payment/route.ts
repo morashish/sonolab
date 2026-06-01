@@ -1,11 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { writeFile, mkdir } from 'fs/promises'
-import path from 'path'
 import { query } from '@/lib/db'
 import { logger } from '@/lib/logger'
-import { validatePayment, sanitize, ALLOWED_MIME_TYPES, MAX_FILE_SIZE_BYTES } from '@/lib/validation'
-
-const UPLOAD_DIR = path.join(process.cwd(), 'data', 'uploads', 'payments')
+import { validatePayment, sanitize } from '@/lib/validation'
 
 export async function POST(request: NextRequest) {
   try {
@@ -15,7 +11,7 @@ export async function POST(request: NextRequest) {
     const transactionId  = (formData.get('transactionId')  as string | null) ?? ''
     const file           = formData.get('paymentProof') as File | null
 
-    // ── Validation ──────────────────────────────────────────────────────────
+    // ── Server-side validation ──────────────────────────────────────────────
     const { valid, errors } = validatePayment(registrationId, transactionId, file)
     if (!valid) {
       return NextResponse.json(
@@ -24,7 +20,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // ── Check registration exists and is in the right state ─────────────────
+    // ── Confirm registration exists and is awaiting payment ─────────────────
     const existing = await query(
       `SELECT id, status FROM conference_registrations WHERE registration_id = $1`,
       [registrationId]
@@ -43,28 +39,25 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // ── Save file to disk ────────────────────────────────────────────────────
-    const buffer    = Buffer.from(await file!.arrayBuffer())
-    const ext       = path.extname(file!.name).toLowerCase() || '.jpg'
-    const safeExt   = ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.pdf'].includes(ext) ? ext : '.jpg'
-    const filename  = `${registrationId}_proof${safeExt}`
-    const filePath  = path.join(UPLOAD_DIR, filename)
+    // ── Convert file to buffer — no filesystem, stored directly in PostgreSQL ─
+    const buffer   = Buffer.from(await file!.arrayBuffer())
+    const mimeType = file!.type || 'application/octet-stream'
+    const origName = file!.name  // kept for display only
 
-    await mkdir(UPLOAD_DIR, { recursive: true })
-    await writeFile(filePath, buffer)
-
-    // ── Parameterised UPDATE ─────────────────────────────────────────────────
+    // ── Parameterised UPDATE — all data stays in the DB ─────────────────────
     await query(
       `UPDATE conference_registrations
-       SET transaction_id        = $1,
-           payment_proof_path    = $2,
-           payment_submitted_at  = NOW(),
-           status                = 'pending_verification'
-       WHERE registration_id = $3`,
-      [sanitize(transactionId), filename, registrationId]
+       SET transaction_id          = $1,
+           payment_proof_path      = $2,
+           payment_proof_data      = $3,
+           payment_proof_mime_type = $4,
+           payment_submitted_at    = NOW(),
+           status                  = 'pending_verification'
+       WHERE registration_id = $5`,
+      [sanitize(transactionId), origName, buffer, mimeType, registrationId]
     )
 
-    logger.info('Payment proof submitted', { registrationId, transactionId, filename })
+    logger.info('Payment proof stored in DB', { registrationId, transactionId, mimeType, bytes: buffer.length })
 
     return NextResponse.json({
       success: true,

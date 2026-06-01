@@ -1,51 +1,66 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { readFile } from 'fs/promises'
-import path from 'path'
+import { query } from '@/lib/db'
 import { logger } from '@/lib/logger'
 
-const UPLOAD_DIR = path.join(process.cwd(), 'data', 'uploads', 'payments')
-
-const MIME: Record<string, string> = {
-  '.jpg':  'image/jpeg',
-  '.jpeg': 'image/jpeg',
-  '.png':  'image/png',
-  '.webp': 'image/webp',
-  '.gif':  'image/gif',
-  '.pdf':  'application/pdf',
-}
-
+// Serves payment proof images/PDFs directly from PostgreSQL BYTEA column.
+// URL pattern: /api/uploads/<registrationId>
+// e.g.        /api/uploads/REG_1234567890_ABCDEFGH
 export async function GET(
   _request: NextRequest,
   { params }: { params: { path: string[] } }
 ) {
   try {
-    // Reconstruct filename and prevent path traversal
-    const segments = params.path.map((s) => path.basename(s))
-    const filename  = segments.join('_') // flatten to single file name
-    const filePath  = path.join(UPLOAD_DIR, filename)
-
-    // Ensure resolved path stays inside UPLOAD_DIR
-    const resolved = path.resolve(filePath)
-    if (!resolved.startsWith(path.resolve(UPLOAD_DIR))) {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+    // First path segment is the registration ID
+    const registrationId = params.path[0]
+    if (!registrationId) {
+      return NextResponse.json({ error: 'Registration ID required.' }, { status: 400 })
     }
 
-    const buffer   = await readFile(resolved)
-    const ext      = path.extname(filename).toLowerCase()
-    const mimeType = MIME[ext] ?? 'application/octet-stream'
+    const result = await query<{
+      payment_proof_data:      Buffer
+      payment_proof_mime_type: string
+      payment_proof_path:      string
+    }>(
+      `SELECT payment_proof_data, payment_proof_mime_type, payment_proof_path
+       FROM conference_registrations
+       WHERE registration_id = $1`,
+      [registrationId]
+    )
 
-    return new NextResponse(buffer, {
+    if (result.rowCount === 0) {
+      return NextResponse.json({ error: 'Registration not found.' }, { status: 404 })
+    }
+
+    const { payment_proof_data, payment_proof_mime_type, payment_proof_path } = result.rows[0]
+
+    if (!payment_proof_data) {
+      return NextResponse.json({ error: 'No payment proof uploaded yet.' }, { status: 404 })
+    }
+
+    // pg returns BYTEA columns as Node.js Buffer objects
+    const buffer = Buffer.isBuffer(payment_proof_data)
+      ? payment_proof_data
+      : Buffer.from(payment_proof_data)
+
+    const mimeType = payment_proof_mime_type || 'application/octet-stream'
+    const filename = payment_proof_path || 'payment_proof'
+
+    // Slice the underlying ArrayBuffer to avoid SharedArrayBuffer TS conflict
+    const arrayBuffer = buffer.buffer.slice(
+      buffer.byteOffset,
+      buffer.byteOffset + buffer.byteLength
+    ) as ArrayBuffer
+    const blob = new Blob([arrayBuffer], { type: mimeType })
+    return new NextResponse(blob, {
       status: 200,
       headers: {
         'Content-Type':        mimeType,
         'Content-Disposition': `inline; filename="${filename}"`,
+        'Content-Length':      String(buffer.length),
         'Cache-Control':       'private, max-age=3600',
       },
     })
-  } catch (err: unknown) {
-    if ((err as NodeJS.ErrnoException).code === 'ENOENT') {
-      return NextResponse.json({ error: 'File not found.' }, { status: 404 })
-    }
+  } catch (err) {
     logger.error('uploads route failed', err)
     return NextResponse.json({ error: 'Failed to serve file.' }, { status: 500 })
   }
