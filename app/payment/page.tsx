@@ -1,5 +1,6 @@
 'use client'
 
+import Image from 'next/image'
 import { useState, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import {
@@ -15,7 +16,7 @@ interface RegistrationSummary {
 
 type FieldErrors = { transactionId?: string; paymentProof?: string }
 
-const UPI_ID        = 'avatarconference@upi'
+const UPI_ID        = ' '
 const ACCOUNT_NO    = '50200050445338'
 const IFSC          = 'HDFC0004410'
 const ACCOUNT_NAME  = 'AVATAR FOUNDATION'
@@ -171,8 +172,8 @@ export default function PaymentPage() {
           )}
 
           {/* Payment options */}
-          <div className="space-y-6">
-            {/* UPI */}
+          <div>
+         {/*  <div className="space-y-6">
             <div className="border-2 border-primary-200 rounded-xl p-6 bg-primary-50">
               <div className="flex items-center gap-3 mb-5">
                 <div className="bg-primary-100 p-3 rounded-full">
@@ -202,11 +203,17 @@ export default function PaymentPage() {
                 <div className="bg-white rounded-lg p-4 text-center">
                   <p className="text-xs text-gray-500 mb-2">Or scan QR code to pay ₹11,800</p>
                   <div className="w-48 h-48 bg-gray-100 rounded-lg flex items-center justify-center border-2 border-dashed border-gray-300 mx-auto">
-                    <span className="text-gray-400 text-xs text-center px-4">QR Code<br />(Add your QR image here)</span>
+                    <Image
+                                    src="/qr.png"
+                                    height={180}
+                                    width={180}
+                                    alt="QR"
+                                    className="rounded"
+                                  />
                   </div>
                 </div>
               </div>
-            </div>
+            </div> */}
 
             {/* IMPS / NEFT */}
             <div className="border-2 border-gray-200 rounded-xl p-6">
