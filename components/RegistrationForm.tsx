@@ -234,7 +234,7 @@ export default function RegistrationForm() {
 
         <button
           type="submit"
-          disabled={loading}
+          disabled={true}
           className="w-full btn-primary disabled:opacity-50 disabled:cursor-not-allowed text-lg flex items-center justify-center gap-2"
         >
           {loading ? (
