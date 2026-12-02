@@ -8,6 +8,17 @@ const EMAIL_RE  = /^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$/
 const MOBILE_RE = /^[0-9]{10}$/
 const VALID_SEX = ['male', 'female', 'other'] as const
 
+export const INDIAN_STATES = [
+  'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh', 'Goa',
+  'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jharkhand', 'Karnataka', 'Kerala',
+  'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland',
+  'Odisha', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura',
+  'Uttar Pradesh', 'Uttarakhand', 'West Bengal',
+  // Union Territories
+  'Andaman and Nicobar Islands', 'Chandigarh', 'Dadra and Nagar Haveli and Daman and Diu',
+  'Delhi', 'Jammu and Kashmir', 'Ladakh', 'Lakshadweep', 'Puducherry',
+] as const
+
 /** Strip HTML tags and trim whitespace to prevent XSS in stored values */
 export function sanitize(value: string): string {
   return value
@@ -56,6 +67,15 @@ export function validateRegistration(raw: Partial<RegistrationFormData>): Valida
   const designation = sanitize(raw.designation ?? '')
   if (!designation) errors.designation = 'Designation is required.'
   else if (designation.length > 255) errors.designation = 'Designation must be at most 255 characters.'
+
+  const mciRegNo = sanitize(raw.mciRegNo ?? '')
+  if (!mciRegNo) errors.mciRegNo = 'MCI registration number is required.'
+  else if (mciRegNo.length > 100) errors.mciRegNo = 'MCI registration number must be at most 100 characters.'
+
+  const state = sanitize(raw.state ?? '')
+  if (!state) errors.state = 'Please select a state.'
+  else if (!(INDIAN_STATES as readonly string[]).includes(state))
+    errors.state = 'Invalid state.'
 
   const hotelStay = sanitize(raw.hotelStay ?? '')
   if (!['yes', 'no'].includes(hotelStay))

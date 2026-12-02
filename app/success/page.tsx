@@ -13,6 +13,8 @@ interface FormData {
   address: string
   organisation: string
   designation: string
+  mciRegNo?: string
+  state?: string
   hotelStay: string
 }
 
@@ -78,7 +80,7 @@ export default function SuccessPage() {
                 <IndianRupee className="w-4 h-4 text-gray-500 mt-0.5" />
                 <div>
                   <span className="text-gray-600">Amount:</span>
-                  <span className="font-medium ml-2 text-green-600">₹11,800 (Verification Pending)</span>
+                  <span className="font-medium ml-2 text-green-600">₹23,600 (Verification Pending)</span>
                 </div>
               </div>
               <div className="flex items-start gap-3">
@@ -88,6 +90,24 @@ export default function SuccessPage() {
                   <span className="font-medium ml-2">{formData.organisation}</span>
                 </div>
               </div>
+              {formData.mciRegNo && (
+                <div className="flex items-start gap-3">
+                  <User className="w-4 h-4 text-gray-500 mt-0.5" />
+                  <div>
+                    <span className="text-gray-600">MCI Reg. No.:</span>
+                    <span className="font-medium ml-2">{formData.mciRegNo}</span>
+                  </div>
+                </div>
+              )}
+              {formData.state && (
+                <div className="flex items-start gap-3">
+                  <MapPin className="w-4 h-4 text-gray-500 mt-0.5" />
+                  <div>
+                    <span className="text-gray-600">State:</span>
+                    <span className="font-medium ml-2">{formData.state}</span>
+                  </div>
+                </div>
+              )}
               <div className="flex items-start gap-3">
                 <MapPin className="w-4 h-4 text-gray-500 mt-0.5" />
                 <div>
@@ -104,11 +124,11 @@ export default function SuccessPage() {
           <div className="space-y-2 text-left text-sm">
             <div className="flex justify-between">
               <span className="text-gray-600">Event:</span>
-              <span className="font-medium">Sono Cath Lab Workshop</span>
+              <span className="font-medium">Interventional Nephrology 2027, Sono Cath Lab Workshop</span>
             </div>
             <div className="flex justify-between">
               <span className="text-gray-600">Date:</span>
-              <span className="font-medium">July 4 - 5, 2026</span>
+              <span className="font-medium">Jan 2 - 3, 2027</span>
             </div>
             <div className="flex justify-between">
               <span className="text-gray-600">Venue:</span>

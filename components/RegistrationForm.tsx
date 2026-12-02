@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { AlertCircle, CheckCircle, Loader2 } from 'lucide-react'
+import { INDIAN_STATES } from '@/lib/validation'
 
 interface FormFields {
   name: string
@@ -13,6 +14,8 @@ interface FormFields {
   address: string
   organisation: string
   designation: string
+  mciRegNo: string
+  state: string
   hotelStay: string
 }
 
@@ -20,7 +23,8 @@ type FieldErrors = Partial<Record<keyof FormFields, string>>
 
 const EMPTY: FormFields = {
   name: '', email: '', mobile: '', age: '',
-  sex: '', address: '', organisation: '', designation: '', hotelStay: 'no',
+  sex: '', address: '', organisation: '', designation: '',
+  mciRegNo: '', state: '', hotelStay: 'no',
 }
 
 export default function RegistrationForm() {
@@ -108,8 +112,8 @@ export default function RegistrationForm() {
       <div className="bg-red-50 border-l-4 border-red-500 p-4 mb-6 flex items-start gap-3">
         <AlertCircle className="w-5 h-5 text-red-400 flex-shrink-0 mt-0.5" />
         <p className="text-sm text-red-700">
-          <span className="font-bold">Conference Fee:</span> ₹10,000 + 18% GST ={' '}
-          <span className="font-bold">₹11,800</span>
+          <span className="font-bold">Conference Fee:</span> ₹20,000 + 18% GST ={' '}
+          <span className="font-bold">₹23,600/-</span>
         </p>
       </div>
 
@@ -206,6 +210,31 @@ export default function RegistrationForm() {
               className={inputCls('designation')}
               placeholder="Your designation"
             />
+          )}
+        </div>
+
+        {/* MCI Registration Number + State */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {field('mciRegNo', 'MCI Registration Number *',
+            <input
+              id="mciRegNo" name="mciRegNo" type="text" required
+              value={form.mciRegNo} onChange={handleChange}
+              className={inputCls('mciRegNo')}
+              placeholder="Your MCI / NMC registration no."
+              maxLength={100}
+            />
+          )}
+          {field('state', 'State *',
+            <select
+              id="state" name="state" required
+              value={form.state} onChange={handleChange}
+              className={inputCls('state')}
+            >
+              <option value="">Select state</option>
+              {INDIAN_STATES.map((s) => (
+                <option key={s} value={s}>{s}</option>
+              ))}
+            </select>
           )}
         </div>
 

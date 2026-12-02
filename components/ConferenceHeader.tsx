@@ -39,8 +39,10 @@ export default function ConferenceHeader() {
       <div className="bg-gradient-to-r from-red-600 to-red-700 text-white py-8">
         <div className="max-w-6xl mx-auto px-4 text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4 tracking-wide">
-            Sono Cath Lab Workshop
+            Interventional Nephrology 2027
           </h1>
+          <p className='text-2xl'>Sonocath Lab Workshop</p>
+          <span className='text-2xl'>A Foundation Course for Nephrologists</span>
           <div className="flex flex-col md:flex-row justify-center items-center gap-6 text-lg">
             <div className="flex items-center gap-2">
               <MapPin className="w-5 h-5" />
@@ -48,7 +50,7 @@ export default function ConferenceHeader() {
             </div>
             <div className="flex items-center gap-2">
               <Calendar className="w-5 h-5" />
-              <span>July 4 - 5, 2026</span>
+              <span>Jan 2 - 3, 2027</span>
             </div>
           </div>
         </div>

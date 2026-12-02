@@ -21,6 +21,8 @@ export interface RegistrationRow {
   address: string
   organisation: string
   designation: string
+  mci_registration_number: string | null
+  state: string | null
   hotel_stay: boolean
   transaction_id: string | null
   payment_proof_path: string | null
@@ -48,6 +50,8 @@ export interface Registration {
     address: string
     organisation: string
     designation: string
+    mciRegNo: string
+    state: string
     hotelStay: string
   }
   status: RegistrationStatus
@@ -70,6 +74,8 @@ export interface RegistrationFormData {
   address: string
   organisation: string
   designation: string
+  mciRegNo: string
+  state: string
   hotelStay: string
 }
 

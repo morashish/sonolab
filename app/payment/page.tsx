@@ -14,13 +14,26 @@ interface RegistrationSummary {
   mobile: string
 }
 
+
+
 type FieldErrors = { transactionId?: string; paymentProof?: string }
 
-const UPI_ID        = ' '
+const UPI_ID        = 'avatarfoundation.62452615@hdfcbank'
 const ACCOUNT_NO    = '50200050445338'
 const IFSC          = 'HDFC0004410'
 const ACCOUNT_NAME  = 'AVATAR FOUNDATION'
-const AMOUNT        = '₹11,800'
+const AMOUNT        = '₹23,600'
+
+
+const UPI_PAYMENT_LINK =
+  `upi://pay?pa=${encodeURIComponent(UPI_ID)}` +
+  `&pn=${encodeURIComponent('AVATAR FOUNDATION')}` +
+  `&am=23600.00` +
+  `&cu=INR` +
+  `&tn=${encodeURIComponent('Payment to Avatar Foundation')}`;
+
+const UPI_QR_URL =
+  `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(UPI_PAYMENT_LINK)}`;
 
 export default function PaymentPage() {
   const router = useRouter()
@@ -141,7 +154,7 @@ export default function PaymentPage() {
             Complete Your Payment
           </h1>
           <p className="text-gray-600 text-center mb-8">
-            Please transfer <span className="font-semibold text-gray-900">₹11,800</span> to confirm your registration
+            Please transfer <span className="font-semibold text-gray-900">₹23,600</span> to confirm your registration
           </p>
 
           {/* Registration summary */}
@@ -171,74 +184,122 @@ export default function PaymentPage() {
             </div>
           )}
 
-          {/* Payment options */}
-          <div>
-         {/*  <div className="space-y-6">
-            <div className="border-2 border-primary-200 rounded-xl p-6 bg-primary-50">
-              <div className="flex items-center gap-3 mb-5">
-                <div className="bg-primary-100 p-3 rounded-full">
-                  <Smartphone className="w-6 h-6 text-primary-600" />
-                </div>
-                <h3 className="text-xl font-bold text-gray-900">UPI Payment</h3>
-              </div>
-              <div className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">UPI ID</label>
-                  <div className="flex gap-2">
-                    <input
-                      readOnly value={UPI_ID}
-                      className="flex-1 px-4 py-3 bg-white border border-gray-300 rounded-lg font-mono"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => copy('upi', UPI_ID)}
-                      className="px-4 py-3 bg-primary-600 hover:bg-primary-700 text-white rounded-lg transition-colors"
-                    >
-                      {copiedKey === 'upi'
-                        ? <CheckCircle className="w-5 h-5 text-green-300" />
-                        : <Copy className="w-5 h-5" />}
-                    </button>
-                  </div>
-                </div>
-                <div className="bg-white rounded-lg p-4 text-center">
-                  <p className="text-xs text-gray-500 mb-2">Or scan QR code to pay ₹11,800</p>
-                  <div className="w-48 h-48 bg-gray-100 rounded-lg flex items-center justify-center border-2 border-dashed border-gray-300 mx-auto">
-                    <Image
-                                    src="/qr.png"
-                                    height={180}
-                                    width={180}
-                                    alt="QR"
-                                    className="rounded"
-                                  />
-                  </div>
-                </div>
-              </div>
-            </div> */}
+          
+{/* Payment options */}
+<div>
+  <div className="space-y-6">
+    <div className="border-2 border-primary-200 rounded-xl p-6 bg-primary-50">
+      <div className="flex items-center gap-3 mb-5">
+        <div className="bg-primary-100 p-3 rounded-full">
+          <Smartphone className="w-6 h-6 text-primary-600" />
+        </div>
+        <h3 className="text-xl font-bold text-gray-900">
+          UPI Payment
+        </h3>
+      </div>
 
-            {/* IMPS / NEFT */}
-            <div className="border-2 border-gray-200 rounded-xl p-6">
-              <div className="flex items-center gap-3 mb-5">
-                <div className="bg-blue-100 p-3 rounded-full">
-                  <Building2 className="w-6 h-6 text-blue-600" />
-                </div>
-                <h3 className="text-xl font-bold text-gray-900">IMPS / NEFT / RTGS</h3>
-              </div>
-              <div className="space-y-4">
-                <ReadonlyField label="Account Number" value={ACCOUNT_NO} k="acc" />
-                <ReadonlyField label="IFSC Code"      value={IFSC}       k="ifsc" />
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Account Holder</label>
-                  <input readOnly value={ACCOUNT_NAME}
-                    className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg" />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Amount</label>
-                  <input readOnly value={AMOUNT}
-                    className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg font-bold text-lg text-red-600" />
-                </div>
-              </div>
-            </div>
+      <div className="space-y-4">
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-2">
+            UPI ID
+          </label>
+
+          <div className="flex gap-2">
+            <input
+              readOnly
+              value={UPI_ID}
+              className="flex-1 px-4 py-3 bg-white border border-gray-300 rounded-lg font-mono"
+            />
+
+            <button
+              type="button"
+              onClick={() => copy('upi', UPI_ID)}
+              className="px-4 py-3 bg-primary-600 hover:bg-primary-700 text-white rounded-lg transition-colors"
+            >
+              {copiedKey === 'upi'
+                ? <CheckCircle className="w-5 h-5 text-green-300" />
+                : <Copy className="w-5 h-5" />}
+            </button>
           </div>
+        </div>
+
+        {/* UPI QR Code */}
+        <div className="bg-white rounded-lg p-5 text-center">
+          <p className="text-sm font-semibold text-gray-800 mb-2">
+            Scan QR Code to Pay
+          </p>
+
+          <p className="text-2xl font-bold text-primary-700 mb-4">
+            ₹23,600
+          </p>
+
+          <div className="w-56 h-56 bg-white rounded-lg flex items-center justify-center border border-gray-200 mx-auto p-2">
+            <img
+              src={UPI_QR_URL}
+              width={200}
+              height={200}
+              alt="Avatar Foundation UPI Payment QR Code"
+              className="w-full h-full object-contain"
+            />
+          </div>
+
+          <p className="text-sm font-medium text-gray-700 mt-4">
+            AVATAR FOUNDATION
+          </p>
+
+          <p className="text-xs text-gray-500 mt-1">
+            Scan using Google Pay, PhonePe, Paytm, BHIM or any UPI app.
+          </p>
+
+          <p className="text-xs text-green-700 font-medium mt-3">
+            Amount ₹23,600 will be pre-filled automatically.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {/* IMPS / NEFT */}
+  <div className="border-2 border-gray-200 rounded-xl p-6 mt-6">
+    <div className="flex items-center gap-3 mb-5">
+      <div className="bg-blue-100 p-3 rounded-full">
+        <Building2 className="w-6 h-6 text-blue-600" />
+      </div>
+
+      <h3 className="text-xl font-bold text-gray-900">
+        IMPS / NEFT / RTGS
+      </h3>
+    </div>
+
+    <div className="space-y-4">
+      <ReadonlyField label="Account Number" value={ACCOUNT_NO} k="acc" />
+      <ReadonlyField label="IFSC Code" value={IFSC} k="ifsc" />
+
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-2">
+          Account Holder
+        </label>
+        <input
+          readOnly
+          value={ACCOUNT_NAME}
+          className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg"
+        />
+      </div>
+
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-2">
+          Amount
+        </label>
+        <input
+          readOnly
+          value={AMOUNT}
+          className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg font-bold text-lg text-red-600"
+        />
+      </div>
+    </div>
+  </div>
+</div>
+
 
           {/* Upload section */}
           <div className="bg-blue-50 border-2 border-blue-200 rounded-xl p-6 mt-8">
@@ -285,7 +346,7 @@ export default function PaymentPage() {
                 <div className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors ${errors.paymentProof ? 'border-red-400 bg-red-50' : 'border-gray-300 hover:border-primary-500 bg-white'}`}>
                   <input
                     type="file" id="proofFile"
-                    accept="image/*,.pdf"
+                    accept="image/*"
                     onChange={handleFile}
                     className="hidden"
                   />
@@ -309,7 +370,7 @@ export default function PaymentPage() {
                       <>
                         <Upload className="w-10 h-10 text-gray-400 mx-auto mb-2" />
                         <p className="text-sm text-gray-600">Click to upload payment proof</p>
-                        <p className="text-xs text-gray-500 mt-1">PNG, JPG, or PDF — max 5 MB</p>
+                        <p className="text-xs text-gray-500 mt-1"> Only PNG, JPG — max 5 MB</p>
                       </>
                     )}
                   </label>
@@ -348,7 +409,7 @@ export default function PaymentPage() {
           </button>
 
           <p className="text-xs text-gray-500 text-center mt-4">
-            By submitting you confirm you have transferred ₹11,800 and the proof is genuine.
+            By submitting you confirm you have transferred ₹23,600 and the proof is genuine.
           </p>
         </div>
       </div>

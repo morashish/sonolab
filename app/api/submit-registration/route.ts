@@ -34,6 +34,8 @@ export async function POST(request: NextRequest) {
     const address      = sanitize(body.address!)
     const organisation = sanitize(body.organisation!)
     const designation  = sanitize(body.designation!)
+    const mciRegNo     = sanitize(body.mciRegNo!)
+    const state        = sanitize(body.state!)
     const hotelStay    = sanitize(body.hotelStay!) === 'yes'
 
     const registrationId = generateRegistrationId()
@@ -42,10 +44,11 @@ export async function POST(request: NextRequest) {
     await query(
       `INSERT INTO conference_registrations
          (registration_id, full_name, email, mobile, age, sex,
-          address, organisation, designation, hotel_stay, status)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'pending_payment')`,
+          address, organisation, designation, mci_registration_number, state,
+          hotel_stay, status)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,'pending_payment')`,
       [registrationId, name, email, mobile, age, sex,
-       address, organisation, designation, hotelStay]
+       address, organisation, designation, mciRegNo, state, hotelStay]
     )
 
     logger.info('New registration created', { registrationId, email })

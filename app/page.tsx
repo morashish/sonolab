@@ -11,7 +11,7 @@ export default function Home() {
             Conference Registration
           </h1>
           <p className="text-lg text-gray-600">
-            Register for the Sono Cath Lab Workshop 2026
+            Register for the Sono Cath Lab Workshop 2027
           </p>
         </div>
         <RegistrationForm />

@@ -40,7 +40,9 @@ CREATE TABLE IF NOT EXISTS conference_registrations (
   address               TEXT                NOT NULL,
   organisation          VARCHAR(255)        NOT NULL,
   designation           VARCHAR(255)        NOT NULL,
-  hotel_stay            BOOLEAN             NOT NULL DEFAULT FALSE,
+  mci_registration_number VARCHAR(100),
+  state                 VARCHAR(100),
+  hotel_stay           BOOLEAN             NOT NULL DEFAULT FALSE,
 
   -- ── Payment Information (file stored as BYTEA — no filesystem dependency) ─
   transaction_id          VARCHAR(255),
@@ -68,6 +70,11 @@ CREATE TABLE IF NOT EXISTS conference_registrations (
     email ~* '^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$'
   )
 );
+
+-- Migration for databases created before these columns existed
+ALTER TABLE conference_registrations
+  ADD COLUMN IF NOT EXISTS mci_registration_number VARCHAR(100),
+  ADD COLUMN IF NOT EXISTS state                   VARCHAR(100);
 
 -- ─── Indexes ──────────────────────────────────────────────────────────────────
 
@@ -138,7 +145,9 @@ SELECT
   payment_submitted_at,
   admin_notes,
   created_at,
-  updated_at
+  updated_at,
+  mci_registration_number,
+  state
 FROM conference_registrations
 ORDER BY created_at DESC;
 

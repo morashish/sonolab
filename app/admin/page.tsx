@@ -301,6 +301,8 @@ export default function AdminPage() {
                   <div className="space-y-1">
                     <Row label="Organisation" value={selected.formData.organisation} />
                     <Row label="Designation"  value={selected.formData.designation} />
+                    <Row label="MCI Reg. No." value={selected.formData.mciRegNo || '—'} />
+                    <Row label="State"        value={selected.formData.state || '—'} />
                     <Row label="Address"      value={selected.formData.address} />
                     <Row label="Hotel Stay"   value={selected.formData.hotelStay === 'yes' ? 'Yes — organiser to contact' : 'No'} />
                   </div>
