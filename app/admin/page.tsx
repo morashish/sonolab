@@ -7,6 +7,7 @@ import {
   AlertCircle, Users, IndianRupee,
 } from 'lucide-react'
 import { Registration } from '@/lib/types'
+import { useAmount, formatINR } from '@/lib/useAmount'
 
 type StatusFilter = 'all' | 'pending_payment' | 'pending_verification' | 'confirmed' | 'rejected'
 
@@ -28,6 +29,53 @@ export default function AdminPage() {
   const [updateMsg, setUpdateMsg]         = useState('')
   const [adminNotes, setAdminNotes]       = useState('')
   const [showProof, setShowProof]         = useState(false)
+
+  // ── Registration fee settings ───────────────────────────────────────────────
+  const { amount, setAmount, loading: amountLoading, error: amountError } = useAmount()
+  const [feeInput, setFeeInput]   = useState('')
+  const [feeSaving, setFeeSaving] = useState(false)
+  const [feeMsg, setFeeMsg]       = useState<{ ok: boolean; text: string } | null>(null)
+
+  useEffect(() => {
+    if (amount) setFeeInput(String(amount.baseAmount))
+  }, [amount])
+
+  async function handleSaveFee() {
+    const value = Number(feeInput)
+    if (!Number.isFinite(value) || value <= 0) {
+      setFeeMsg({ ok: false, text: 'Please enter a valid amount greater than 0.' })
+      return
+    }
+    if (!confirm(`Change registration fee to ${formatINR(value)} + GST?`)) return
+
+    setFeeSaving(true)
+    setFeeMsg(null)
+    try {
+      const res  = await fetch('/api/get-amount', {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify({ baseAmount: value }),
+      })
+      const data = await res.json()
+      if (!data.success) throw new Error(data.error)
+      setAmount({
+        baseAmount:  data.baseAmount,
+        gst:         data.gst,
+        totalAmount: data.totalAmount,
+        gstRate:     data.gstRate,
+      })
+      setFeeMsg({ ok: true, text: `Fee updated. New total: ${formatINR(data.totalAmount)}` })
+    } catch (e: unknown) {
+      setFeeMsg({ ok: false, text: (e as Error).message || 'Failed to update fee.' })
+    } finally {
+      setFeeSaving(false)
+    }
+  }
+
+  const previewBase  = Number(feeInput)
+  const previewValid = Number.isFinite(previewBase) && previewBase > 0
+  const gstRate      = amount?.gstRate ?? 0.18
+  const previewTotal = previewValid ? Math.round(previewBase * (1 + gstRate) * 100) / 100 : 0
 
   const fetchRegistrations = useCallback(async () => {
     setLoading(true)
@@ -160,6 +208,67 @@ export default function AdminPage() {
               <div className="text-xs text-gray-500 mt-1">{label}</div>
             </div>
           ))}
+        </div>
+
+        {/* Registration fee */}
+        <div className="bg-white rounded-lg shadow p-5 mb-8">
+          <div className="flex items-center gap-2 mb-4">
+            <IndianRupee className="w-5 h-5 text-primary-600" />
+            <h2 className="text-lg font-semibold text-gray-900">Registration Fee</h2>
+          </div>
+
+          {amountLoading ? (
+            <div className="flex items-center gap-2 text-sm text-gray-500">
+              <Loader2 className="w-4 h-4 animate-spin" /> Loading current fee…
+            </div>
+          ) : (
+            <div className="flex flex-col md:flex-row md:items-end gap-4">
+              <div className="text-sm text-gray-600 md:min-w-[220px]">
+                <div className="text-xs uppercase tracking-wider text-gray-400 mb-1">Current</div>
+                {amount ? (
+                  <>
+                    {formatINR(amount.baseAmount)} + {Math.round(amount.gstRate * 100)}% GST ={' '}
+                    <span className="font-bold text-gray-900">{formatINR(amount.totalAmount)}</span>
+                  </>
+                ) : (
+                  <span className="text-red-600">{amountError || 'Not configured'}</span>
+                )}
+              </div>
+
+              <div className="flex-1">
+                <label htmlFor="feeInput" className="block text-xs uppercase tracking-wider text-gray-400 mb-1">
+                  New base amount (excl. GST)
+                </label>
+                <input
+                  id="feeInput"
+                  type="number"
+                  min={1}
+                  step="any"
+                  value={feeInput}
+                  onChange={(e) => { setFeeInput(e.target.value); setFeeMsg(null) }}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                />
+                {previewValid && (
+                  <p className="text-xs text-gray-500 mt-1">
+                    Total payable incl. GST: <span className="font-semibold">{formatINR(previewTotal)}</span>
+                  </p>
+                )}
+              </div>
+
+              <button
+                onClick={handleSaveFee}
+                disabled={feeSaving || !previewValid || previewBase === amount?.baseAmount}
+                className="flex items-center justify-center gap-2 px-5 py-2 bg-primary-600 hover:bg-primary-700 text-white font-semibold rounded-lg transition-colors disabled:opacity-50 md:mb-5"
+              >
+                {feeSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
+                Save Fee
+              </button>
+            </div>
+          )}
+
+          {feeMsg && (
+            <p className={`mt-3 text-sm ${feeMsg.ok ? 'text-green-700' : 'text-red-600'}`}>{feeMsg.text}</p>
+          )}
         </div>
 
         {/* Filters */}

@@ -7,6 +7,7 @@ import {
   Copy, CheckCircle, Smartphone, Building2,
   ArrowLeft, Upload, AlertCircle, Loader2, X,
 } from 'lucide-react'
+import { useAmount, formatINR } from '@/lib/useAmount'
 
 interface RegistrationSummary {
   name: string
@@ -22,21 +23,22 @@ const UPI_ID        = 'avatarfoundation.62452615@hdfcbank'
 const ACCOUNT_NO    = '50200050445338'
 const IFSC          = 'HDFC0004410'
 const ACCOUNT_NAME  = 'AVATAR FOUNDATION'
-const AMOUNT        = '₹23,600'
 
-
-const UPI_PAYMENT_LINK =
-  `upi://pay?pa=${encodeURIComponent(UPI_ID)}` +
-  `&pn=${encodeURIComponent('AVATAR FOUNDATION')}` +
-  `&am=23600.00` +
-  `&cu=INR` +
-  `&tn=${encodeURIComponent('Payment to Avatar Foundation')}`;
-
-const UPI_QR_URL =
-  `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(UPI_PAYMENT_LINK)}`;
+function buildUpiQrUrl(total: number) {
+  const link =
+    `upi://pay?pa=${encodeURIComponent(UPI_ID)}` +
+    `&pn=${encodeURIComponent(ACCOUNT_NAME)}` +
+    `&am=${total.toFixed(2)}` +
+    `&cu=INR` +
+    `&tn=${encodeURIComponent('Payment to Avatar Foundation')}`
+  return `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(link)}`
+}
 
 export default function PaymentPage() {
   const router = useRouter()
+  const { amount: amountData } = useAmount()
+  const AMOUNT     = amountData ? formatINR(amountData.totalAmount) : '…'
+  const UPI_QR_URL = amountData ? buildUpiQrUrl(amountData.totalAmount) : ''
 
   const [summary, setSummary]       = useState<RegistrationSummary | null>(null)
   const [regId, setRegId]           = useState('')
@@ -154,7 +156,7 @@ export default function PaymentPage() {
             Complete Your Payment
           </h1>
           <p className="text-gray-600 text-center mb-8">
-            Please transfer <span className="font-semibold text-gray-900">₹23,600</span> to confirm your registration
+            Please transfer <span className="font-semibold text-gray-900">{AMOUNT}</span> to confirm your registration
           </p>
 
           {/* Registration summary */}
@@ -230,17 +232,21 @@ export default function PaymentPage() {
           </p>
 
           <p className="text-2xl font-bold text-primary-700 mb-4">
-            ₹23,600
+            {AMOUNT}
           </p>
 
           <div className="w-56 h-56 bg-white rounded-lg flex items-center justify-center border border-gray-200 mx-auto p-2">
-            <img
-              src={UPI_QR_URL}
-              width={200}
-              height={200}
-              alt="Avatar Foundation UPI Payment QR Code"
-              className="w-full h-full object-contain"
-            />
+            {UPI_QR_URL ? (
+              <img
+                src={UPI_QR_URL}
+                width={200}
+                height={200}
+                alt="Avatar Foundation UPI Payment QR Code"
+                className="w-full h-full object-contain"
+              />
+            ) : (
+              <Loader2 className="w-8 h-8 animate-spin text-gray-400" />
+            )}
           </div>
 
           <p className="text-sm font-medium text-gray-700 mt-4">
@@ -252,7 +258,7 @@ export default function PaymentPage() {
           </p>
 
           <p className="text-xs text-green-700 font-medium mt-3">
-            Amount ₹23,600 will be pre-filled automatically.
+            Amount {AMOUNT} will be pre-filled automatically.
           </p>
         </div>
       </div>
@@ -409,7 +415,7 @@ export default function PaymentPage() {
           </button>
 
           <p className="text-xs text-gray-500 text-center mt-4">
-            By submitting you confirm you have transferred ₹23,600 and the proof is genuine.
+            By submitting you confirm you have transferred {AMOUNT} and the proof is genuine.
           </p>
         </div>
       </div>

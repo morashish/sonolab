@@ -2,7 +2,8 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { AlertCircle, CheckCircle, Loader2 } from 'lucide-react'
+import { AlertCircle, Loader2 } from 'lucide-react'
+import { useAmount, formatINR } from '@/lib/useAmount'
 
 interface FormFields {
   name: string
@@ -20,52 +21,71 @@ interface FormFields {
 
 type FieldErrors = Partial<Record<keyof FormFields, string>>
 
-// Indian States and Union Territories (local list for the State dropdown)
-const INDIAN_STATES = [
-  'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh', 'Goa',
-  'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jharkhand', 'Karnataka', 'Kerala',
-  'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland',
-  'Odisha', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura',
-  'Uttar Pradesh', 'Uttarakhand', 'West Bengal',
-  'Andaman and Nicobar Islands', 'Chandigarh',
-  'Dadra and Nagar Haveli and Daman and Diu', 'Delhi', 'Jammu and Kashmir',
-  'Ladakh', 'Lakshadweep', 'Puducherry',
-]
-
 const EMPTY: FormFields = {
-  name: '', email: '', mobile: '', age: '',
-  sex: '', address: '', organisation: '', designation: '', mciRegNo: '', state: '', hotelStay: 'no',
+  name: '',
+  email: '',
+  mobile: '',
+  age: '',
+  sex: '',
+  address: '',
+  organisation: '',
+  designation: '',
+  mciRegNo: '',
+  state: '',
+  hotelStay: 'no',
 }
 
 export default function RegistrationForm() {
   const router = useRouter()
-  const [form, setForm]         = useState<FormFields>(EMPTY)
-  const [errors, setErrors]     = useState<FieldErrors>({})
+
+  const [form, setForm] = useState<FormFields>(EMPTY)
+  const [errors, setErrors] = useState<FieldErrors>({})
   const [apiError, setApiError] = useState('')
-  const [loading, setLoading]   = useState(false)
+  const [loading, setLoading] = useState(false)
+
+  const { amount, loading: amountLoading, error: amountError } = useAmount()
 
   function handleChange(
-    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
+    e: React.ChangeEvent<
+      HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+    >
   ) {
     const { name, value } = e.target
-    setForm((prev) => ({ ...prev, [name]: value }))
-    // Clear inline error as user types
+
+    setForm((prev) => ({
+      ...prev,
+      [name]: value,
+    }))
+
     if (errors[name as keyof FormFields]) {
-      setErrors((prev) => { const next = { ...prev }; delete next[name as keyof FormFields]; return next })
+      setErrors((prev) => {
+        const next = { ...prev }
+        delete next[name as keyof FormFields]
+        return next
+      })
     }
   }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setApiError('')
+
+    if (!amount) {
+      setApiError('Registration fee could not be loaded. Please refresh the page.')
+      return
+    }
+
     setLoading(true)
 
     try {
-      const res  = await fetch('/api/submit-registration', {
-        method:  'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body:    JSON.stringify(form),
+      const res = await fetch('/api/submit-registration', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(form),
       })
+
       const data = await res.json()
 
       if (!data.success) {
@@ -74,13 +94,15 @@ export default function RegistrationForm() {
         } else {
           setApiError(data.error || 'Submission failed. Please try again.')
         }
+
         setLoading(false)
         return
       }
 
-      // Store minimal session data for payment page display
       sessionStorage.setItem('registrationId', data.registrationId)
       sessionStorage.setItem('formData', JSON.stringify(form))
+      sessionStorage.setItem('amountData', JSON.stringify(amount))
+
       router.push('/payment')
     } catch {
       setApiError('Network error. Please check your connection and try again.')
@@ -98,7 +120,9 @@ export default function RegistrationForm() {
         <label htmlFor={id} className="label-field">
           {label}
         </label>
+
         {element}
+
         {errors[id] && (
           <p className="mt-1 text-xs text-red-600 flex items-center gap-1">
             <AlertCircle className="w-3 h-3 flex-shrink-0" />
@@ -118,16 +142,26 @@ export default function RegistrationForm() {
         Registration Form
       </h2>
 
-      {/* Conference fee notice */}
       <div className="bg-red-50 border-l-4 border-red-500 p-4 mb-6 flex items-start gap-3">
         <AlertCircle className="w-5 h-5 text-red-400 flex-shrink-0 mt-0.5" />
+
         <p className="text-sm text-red-700">
-          <span className="font-bold">Conference Fee:</span> ₹20,000 + 18% GST ={' '}
-          <span className="font-bold">₹23,600/-</span>
+          <span className="font-bold">Conference Fee:</span>{' '}
+          {amountLoading ? (
+            'Loading fee…'
+          ) : amount ? (
+            <>
+              {formatINR(amount.baseAmount)} + {Math.round(amount.gstRate * 100)}% GST ={' '}
+              <span className="font-bold">
+                {formatINR(amount.totalAmount)}/-
+              </span>
+            </>
+          ) : (
+            amountError || 'Unable to load fee.'
+          )}
         </p>
       </div>
 
-      {/* API-level error banner */}
       {apiError && (
         <div className="bg-red-50 border border-red-300 rounded-lg p-4 mb-6 flex items-center gap-3">
           <AlertCircle className="w-5 h-5 text-red-500 flex-shrink-0" />
@@ -136,30 +170,47 @@ export default function RegistrationForm() {
       )}
 
       <form onSubmit={handleSubmit} className="space-y-6" noValidate>
-        {/* Full Name */}
-        {field('name', 'Full Name *',
+        {field(
+          'name',
+          'Full Name *',
           <input
-            id="name" name="name" type="text" required
-            value={form.name} onChange={handleChange}
+            id="name"
+            name="name"
+            type="text"
+            required
+            value={form.name}
+            onChange={handleChange}
             className={inputCls('name')}
             placeholder="Enter your full name"
           />
         )}
 
-        {/* Email + Mobile */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {field('email', 'Email *',
+          {field(
+            'email',
+            'Email *',
             <input
-              id="email" name="email" type="email" required
-              value={form.email} onChange={handleChange}
+              id="email"
+              name="email"
+              type="email"
+              required
+              value={form.email}
+              onChange={handleChange}
               className={inputCls('email')}
               placeholder="your@email.com"
             />
           )}
-          {field('mobile', 'Mobile Number *',
+
+          {field(
+            'mobile',
+            'Mobile Number *',
             <input
-              id="mobile" name="mobile" type="tel" required
-              value={form.mobile} onChange={handleChange}
+              id="mobile"
+              name="mobile"
+              type="tel"
+              required
+              value={form.mobile}
+              onChange={handleChange}
               className={inputCls('mobile')}
               placeholder="10-digit number"
               maxLength={10}
@@ -167,21 +218,33 @@ export default function RegistrationForm() {
           )}
         </div>
 
-        {/* Age + Sex */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {field('age', 'Age *',
+          {field(
+            'age',
+            'Age *',
             <input
-              id="age" name="age" type="number" required
-              value={form.age} onChange={handleChange}
+              id="age"
+              name="age"
+              type="number"
+              required
+              value={form.age}
+              onChange={handleChange}
               className={inputCls('age')}
               placeholder="18 – 100"
-              min={18} max={100}
+              min={18}
+              max={100}
             />
           )}
-          {field('sex', 'Sex *',
+
+          {field(
+            'sex',
+            'Sex *',
             <select
-              id="sex" name="sex" required
-              value={form.sex} onChange={handleChange}
+              id="sex"
+              name="sex"
+              required
+              value={form.sex}
+              onChange={handleChange}
               className={inputCls('sex')}
             >
               <option value="">Select</option>
@@ -192,62 +255,85 @@ export default function RegistrationForm() {
           )}
         </div>
 
-        {/* Address */}
-        {field('address', 'Address *',
+        {field(
+          'address',
+          'Address *',
           <textarea
-            id="address" name="address" required
-            value={form.address} onChange={handleChange}
+            id="address"
+            name="address"
+            required
+            value={form.address}
+            onChange={handleChange}
             className={inputCls('address')}
             rows={3}
             placeholder="Enter your complete address"
           />
         )}
 
-        {/* Organisation + Designation */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {field('organisation', 'Organisation *',
+          {field(
+            'organisation',
+            'Organisation *',
             <input
-              id="organisation" name="organisation" type="text" required
-              value={form.organisation} onChange={handleChange}
+              id="organisation"
+              name="organisation"
+              type="text"
+              required
+              value={form.organisation}
+              onChange={handleChange}
               className={inputCls('organisation')}
               placeholder="Hospital / Institution name"
             />
           )}
-          {field('designation', 'Designation *',
+
+          {field(
+            'designation',
+            'Designation *',
             <input
-              id="designation" name="designation" type="text" required
-              value={form.designation} onChange={handleChange}
+              id="designation"
+              name="designation"
+              type="text"
+              required
+              value={form.designation}
+              onChange={handleChange}
               className={inputCls('designation')}
               placeholder="Your designation"
             />
           )}
         </div>
 
-        {/* MCI Registration Number + State */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {field('mciRegNo', 'MCI Registration Number *',
+          {field(
+            'mciRegNo',
+            'MCI Registration Number *',
             <input
-              id="mciRegNo" name="mciRegNo" type="text" required
-              value={form.mciRegNo} onChange={handleChange}
+              id="mciRegNo"
+              name="mciRegNo"
+              type="text"
+              required
+              value={form.mciRegNo}
+              onChange={handleChange}
               className={inputCls('mciRegNo')}
               placeholder="Your MCI registration number"
             />
           )}
-          {field('state', 'State *',
-            <select
-              id="state" name="state" required
-              value={form.state} onChange={handleChange}
+
+          {field(
+            'state',
+            'State *',
+            <input
+              id="state"
+              name="state"
+              type="text"
+              required
+              value={form.state}
+              onChange={handleChange}
               className={inputCls('state')}
-            >
-              <option value="">Select State</option>
-              {INDIAN_STATES.map((s) => (
-                <option key={s} value={s}>{s}</option>
-              ))}
-            </select>
+              placeholder="Your state"
+            />
           )}
         </div>
 
-        {/* Hotel Stay */}
         <div className="bg-gray-50 p-4 rounded-lg">
           <p className="text-sm font-medium text-gray-900 mb-3">
             Do you require Hotel Stay?{' '}
@@ -255,11 +341,17 @@ export default function RegistrationForm() {
               (Event organiser will contact you)
             </span>
           </p>
+
           <div className="flex gap-6">
             {['yes', 'no'].map((val) => (
-              <label key={val} className="flex items-center gap-2 cursor-pointer">
+              <label
+                key={val}
+                className="flex items-center gap-2 cursor-pointer"
+              >
                 <input
-                  type="radio" name="hotelStay" value={val}
+                  type="radio"
+                  name="hotelStay"
+                  value={val}
                   checked={form.hotelStay === val}
                   onChange={handleChange}
                   className="w-4 h-4 text-primary-600 focus:ring-primary-500"
@@ -286,7 +378,8 @@ export default function RegistrationForm() {
         </button>
 
         <p className="text-xs text-gray-500 text-center">
-          By clicking "Proceed to Payment" you agree to our terms and conditions.
+          By clicking "Proceed to Payment" you agree to our terms and
+          conditions.
         </p>
       </form>
     </div>

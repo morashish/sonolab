@@ -3,6 +3,7 @@
 import { CheckCircle, Home, Download, User, Mail, Phone, Building, MapPin, IndianRupee } from 'lucide-react'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
+import { useAmount, formatINR } from '@/lib/useAmount'
 
 interface FormData {
   name: string
@@ -20,6 +21,7 @@ interface FormData {
 
 export default function SuccessPage() {
   const [formData, setFormData] = useState<FormData | null>(null)
+  const { amount } = useAmount()
 
   useEffect(() => {
     // Retrieve form data from sessionStorage
@@ -80,7 +82,7 @@ export default function SuccessPage() {
                 <IndianRupee className="w-4 h-4 text-gray-500 mt-0.5" />
                 <div>
                   <span className="text-gray-600">Amount:</span>
-                  <span className="font-medium ml-2 text-green-600">₹23,600 (Verification Pending)</span>
+                  <span className="font-medium ml-2 text-green-600">{amount ? formatINR(amount.totalAmount) : '…'} (Verification Pending)</span>
                 </div>
               </div>
               <div className="flex items-start gap-3">
