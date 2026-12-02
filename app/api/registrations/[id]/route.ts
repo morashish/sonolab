@@ -22,8 +22,8 @@ function toRegistration(row: RegistrationRow): Registration {
       address:      row.address,
       organisation: row.organisation,
       designation:  row.designation,
-      mciRegNo:     row.mci_registration_number ?? '',
-      state:        row.state ?? '',
+      mciRegNo:     row.mci_registration_number,
+      state:        row.state,
       hotelStay:    row.hotel_stay ? 'yes' : 'no',
     },
   }

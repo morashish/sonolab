@@ -90,29 +90,25 @@ export default function SuccessPage() {
                   <span className="font-medium ml-2">{formData.organisation}</span>
                 </div>
               </div>
-              {formData.mciRegNo && (
-                <div className="flex items-start gap-3">
-                  <User className="w-4 h-4 text-gray-500 mt-0.5" />
-                  <div>
-                    <span className="text-gray-600">MCI Reg. No.:</span>
-                    <span className="font-medium ml-2">{formData.mciRegNo}</span>
-                  </div>
-                </div>
-              )}
-              {formData.state && (
-                <div className="flex items-start gap-3">
-                  <MapPin className="w-4 h-4 text-gray-500 mt-0.5" />
-                  <div>
-                    <span className="text-gray-600">State:</span>
-                    <span className="font-medium ml-2">{formData.state}</span>
-                  </div>
-                </div>
-              )}
               <div className="flex items-start gap-3">
                 <MapPin className="w-4 h-4 text-gray-500 mt-0.5" />
                 <div>
                   <span className="text-gray-600">Address:</span>
                   <span className="font-medium ml-2">{formData.address}</span>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <User className="w-4 h-4 text-gray-500 mt-0.5" />
+                <div>
+                  <span className="text-gray-600">MCI Registration Number:</span>
+                  <span className="font-medium ml-2">{formData.mciRegNo}</span>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <MapPin className="w-4 h-4 text-gray-500 mt-0.5" />
+                <div>
+                  <span className="text-gray-600">State:</span>
+                  <span className="font-medium ml-2">{formData.state}</span>
                 </div>
               </div>
             </div>

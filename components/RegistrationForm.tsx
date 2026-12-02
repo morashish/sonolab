@@ -3,7 +3,6 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { AlertCircle, CheckCircle, Loader2 } from 'lucide-react'
-import { INDIAN_STATES } from '@/lib/validation'
 
 interface FormFields {
   name: string
@@ -21,10 +20,21 @@ interface FormFields {
 
 type FieldErrors = Partial<Record<keyof FormFields, string>>
 
+// Indian States and Union Territories (local list for the State dropdown)
+const INDIAN_STATES = [
+  'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh', 'Goa',
+  'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jharkhand', 'Karnataka', 'Kerala',
+  'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland',
+  'Odisha', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura',
+  'Uttar Pradesh', 'Uttarakhand', 'West Bengal',
+  'Andaman and Nicobar Islands', 'Chandigarh',
+  'Dadra and Nagar Haveli and Daman and Diu', 'Delhi', 'Jammu and Kashmir',
+  'Ladakh', 'Lakshadweep', 'Puducherry',
+]
+
 const EMPTY: FormFields = {
   name: '', email: '', mobile: '', age: '',
-  sex: '', address: '', organisation: '', designation: '',
-  mciRegNo: '', state: '', hotelStay: 'no',
+  sex: '', address: '', organisation: '', designation: '', mciRegNo: '', state: '', hotelStay: 'no',
 }
 
 export default function RegistrationForm() {
@@ -220,8 +230,7 @@ export default function RegistrationForm() {
               id="mciRegNo" name="mciRegNo" type="text" required
               value={form.mciRegNo} onChange={handleChange}
               className={inputCls('mciRegNo')}
-              placeholder="Your MCI / NMC registration no."
-              maxLength={100}
+              placeholder="Your MCI registration number"
             />
           )}
           {field('state', 'State *',
@@ -230,7 +239,7 @@ export default function RegistrationForm() {
               value={form.state} onChange={handleChange}
               className={inputCls('state')}
             >
-              <option value="">Select state</option>
+              <option value="">Select State</option>
               {INDIAN_STATES.map((s) => (
                 <option key={s} value={s}>{s}</option>
               ))}

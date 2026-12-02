@@ -23,8 +23,8 @@ function toRegistration(row: RegistrationRow): Registration {
       address:      row.address,
       organisation: row.organisation,
       designation:  row.designation,
-      mciRegNo:     row.mci_registration_number ?? '',
-      state:        row.state ?? '',
+      mciRegNo:     row.mci_registration_number,
+      state:        row.state,
       hotelStay:    row.hotel_stay ? 'yes' : 'no',
     },
   }
@@ -57,8 +57,7 @@ export async function GET(request: NextRequest) {
         email          ILIKE $${idx} OR
         mobile         ILIKE $${idx} OR
         registration_id ILIKE $${idx} OR
-        organisation   ILIKE $${idx} OR
-        mci_registration_number ILIKE $${idx}
+        organisation   ILIKE $${idx}
       )`
     }
 

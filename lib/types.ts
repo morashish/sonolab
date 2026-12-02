@@ -50,8 +50,8 @@ export interface Registration {
     address: string
     organisation: string
     designation: string
-    mciRegNo: string
-    state: string
+    mciRegNo: string | null
+    state: string | null
     hotelStay: string
   }
   status: RegistrationStatus

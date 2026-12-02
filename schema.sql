@@ -71,11 +71,6 @@ CREATE TABLE IF NOT EXISTS conference_registrations (
   )
 );
 
--- Migration for databases created before these columns existed
-ALTER TABLE conference_registrations
-  ADD COLUMN IF NOT EXISTS mci_registration_number VARCHAR(100),
-  ADD COLUMN IF NOT EXISTS state                   VARCHAR(100);
-
 -- ─── Indexes ──────────────────────────────────────────────────────────────────
 
 -- Lookups by email (registration duplicate check)
@@ -145,9 +140,7 @@ SELECT
   payment_submitted_at,
   admin_notes,
   created_at,
-  updated_at,
-  mci_registration_number,
-  state
+  updated_at
 FROM conference_registrations
 ORDER BY created_at DESC;
 
