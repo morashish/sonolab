@@ -55,7 +55,9 @@ export async function GET(
       status: 200,
       headers: {
         'Content-Type':        mimeType,
-        'Content-Disposition': `inline; filename="${filename}"`,
+        // Header values must be Latin-1: send an ASCII fallback plus the
+        // RFC 5987 UTF-8 name (macOS screenshot names contain U+202F etc.)
+        'Content-Disposition': `inline; filename="${filename.replace(/[^\x20-\x7E]/g, '_').replace(/["\\]/g, '_')}"; filename*=UTF-8''${encodeURIComponent(filename)}`,
         'Content-Length':      String(buffer.length),
         'Cache-Control':       'private, max-age=3600',
       },
